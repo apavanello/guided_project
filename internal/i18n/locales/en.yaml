@@ -1,0 +1,36 @@
+# English translations
+app.name: "Guided Project"
+app.updating_repos: "Updating templates and flows from repository..."
+app.updated: "Updated successfully"
+app.using_cache: "Using local cache (could not reach remote)"
+app.no_cache: "No network connection and no local cache available"
+
+# Input prompts
+input.project_name: "Project name"
+input.language: "Programming language"
+input.description: "Describe your idea (empty line to finish)"
+input.resume: "Previous session found at stage %d/%d. Resume? (y/n)"
+input.advance: "Advance to next stage? (y/n)"
+
+# Stages
+stage.context: "Capturing Business Context"
+stage.requirements: "Evaluating Requirements"
+stage.architecture: "Defining Architecture"
+stage.boilerplate_select: "Selecting Boilerplate"
+stage.boilerplate_gen: "Generating Project"
+
+# Config
+config.set_ok: "Configuration saved"
+config.get_not_found: "Configuration key not found"
+config.list_header: "Current configuration"
+
+# Boilerplate
+boilerplate.copying: "Applying %s template..."
+boilerplate.terraform: "Generating Terraform for %s..."
+boilerplate.done: "Project created successfully!"
+
+# Errors
+error.config_missing: "Configuration not found. Run 'guided-project config set' first."
+error.api_unavailable: "LLM API unavailable. Progress saved. Try again later."
+error.timeout: "Global timeout reached (%d min). Progress saved."
+error.language_blocked: "Language '%s' is not allowed by organizational guardrails."

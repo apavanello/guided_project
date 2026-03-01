@@ -1,0 +1,36 @@
+# Traduções em Português (Brasil)
+app.name: "Guided Project"
+app.updating_repos: "Atualizando templates e fluxos do repositório..."
+app.updated: "Atualizado com sucesso"
+app.using_cache: "Usando cache local (não foi possível conectar ao remoto)"
+app.no_cache: "Sem conexão de rede e sem cache local disponível"
+
+# Prompts de input
+input.project_name: "Nome do projeto"
+input.language: "Linguagem de programação"
+input.description: "Descreva sua ideia (linha vazia para finalizar)"
+input.resume: "Sessão anterior encontrada na etapa %d/%d. Retomar? (s/n)"
+input.advance: "Avançar para próxima etapa? (s/n)"
+
+# Etapas
+stage.context: "Capturando Contexto de Negócio"
+stage.requirements: "Avaliando Necessidades"
+stage.architecture: "Definindo Arquitetura"
+stage.boilerplate_select: "Selecionando Boilerplate"
+stage.boilerplate_gen: "Gerando Projeto"
+
+# Config
+config.set_ok: "Configuração salva"
+config.get_not_found: "Chave de configuração não encontrada"
+config.list_header: "Configuração atual"
+
+# Boilerplate
+boilerplate.copying: "Aplicando template %s..."
+boilerplate.terraform: "Gerando Terraform para %s..."
+boilerplate.done: "Projeto criado com sucesso!"
+
+# Erros
+error.config_missing: "Configuração não encontrada. Execute 'guided-project config set' primeiro."
+error.api_unavailable: "API do LLM indisponível. Progresso salvo. Tente novamente mais tarde."
+error.timeout: "Timeout global atingido (%d min). Progresso salvo."
+error.language_blocked: "A linguagem '%s' não é permitida pelos guardrails organizacionais."
