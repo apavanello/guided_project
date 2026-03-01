@@ -109,11 +109,14 @@ func (e *Engine) runStage(ctx context.Context, stage *StageConfig, stageNum int)
 
 	// Add advance keyword instructions
 	systemMsg += fmt.Sprintf("\n\n--- INSTRUÇÕES DE CONTROLE ---\n"+
-		"IMPORTANTE: Quando você determinar que tem informações suficientes para concluir esta etapa, "+
-		"inclua exatamente a keyword '%s' na sua resposta final. Esta keyword sinaliza ao sistema que "+
-		"a etapa está completa. NÃO inclua a keyword até ter certeza de que a etapa está realmente concluída.\n"+
-		"Na resposta final onde incluir %s, gere também o conteúdo dos documentos de saída desta etapa.",
-		stage.AdvanceKeyword, stage.AdvanceKeyword)
+		"REGRAS CRÍTICAS SOBRE A KEYWORD DE AVANÇO:\n"+
+		"1. A keyword '%s' sinaliza ao sistema que esta etapa está CONCLUÍDA.\n"+
+		"2. Você NUNCA deve incluir '%s' na sua PRIMEIRA resposta. Sua primeira resposta DEVE conter APENAS perguntas.\n"+
+		"3. Você NUNCA deve incluir '%s' na mesma resposta em que faz perguntas.\n"+
+		"4. Você SÓ pode incluir '%s' APÓS o usuário ter respondido às suas perguntas.\n"+
+		"5. Quando incluir '%s', gere também o conteúdo dos documentos de saída desta etapa.\n"+
+		"6. Se o usuário der respostas vagas ou incompletas, faça perguntas de follow-up. NÃO avance.\n",
+		stage.AdvanceKeyword, stage.AdvanceKeyword, stage.AdvanceKeyword, stage.AdvanceKeyword, stage.AdvanceKeyword)
 
 	// Build initial conversation
 	messages := []llm.Message{
@@ -124,10 +127,19 @@ func (e *Engine) runStage(ctx context.Context, stage *StageConfig, stageNum int)
 	if len(e.session.History) > 0 && stageNum == e.session.CurrentStage {
 		messages = e.session.History
 		gplog.Info("Resumed conversation from saved history")
-	} else {
-		// First message from user with project context
+	} else if stageNum == 1 {
+		// First stage: send project context
 		userMsg := fmt.Sprintf("Estou criando o projeto '%s' usando a linguagem %s.\n\nDescrição:\n%s",
 			e.session.ProjectName, e.session.Language, e.session.Description)
+		messages = append(messages, llm.Message{Role: "user", Content: userMsg})
+	} else {
+		// Stages 2+: send transition message so the AI starts proactively
+		userMsg := fmt.Sprintf("A etapa anterior foi concluída com sucesso. "+
+			"Agora estamos na etapa %d de %d: '%s'.\n\n"+
+			"Projeto: '%s' | Linguagem: %s\n\n"+
+			"Por favor, inicie esta etapa fazendo as perguntas necessárias com base nos documentos de contexto já fornecidos no system prompt.",
+			stageNum, len(e.config.Stages), stage.ID,
+			e.session.ProjectName, e.session.Language)
 		messages = append(messages, llm.Message{Role: "user", Content: userMsg})
 	}
 
@@ -193,16 +205,21 @@ func (e *Engine) runStage(ctx context.Context, stage *StageConfig, stageNum int)
 			return nil
 		}
 
-		// Wait for user input
+		// Wait for user input (multi-line: empty line to submit)
 		fmt.Println()
-		fmt.Printf("%s? %s", ui.Green, ui.Reset)
+		fmt.Printf("%s? %s%s(linha em branco para enviar)%s\n", ui.Green, ui.Reset, ui.Dim, ui.Reset)
 
-		if !scanner.Scan() {
-			return fmt.Errorf("input terminated")
+		var lines []string
+		for scanner.Scan() {
+			line := scanner.Text()
+			if line == "" {
+				break
+			}
+			lines = append(lines, line)
 		}
-		userInput := scanner.Text()
 
-		if userInput == "" {
+		userInput := strings.Join(lines, "\n")
+		if strings.TrimSpace(userInput) == "" {
 			continue
 		}
 

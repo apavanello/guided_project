@@ -10,9 +10,10 @@ import (
 
 // FlowConfig represents the flow.yaml configuration.
 type FlowConfig struct {
-	Version string        `yaml:"version"`
-	Name    string        `yaml:"name"`
-	Stages  []StageConfig `yaml:"stages"`
+	Version   string        `yaml:"version"`
+	UpdatedAt string        `yaml:"updated_at"`
+	Name      string        `yaml:"name"`
+	Stages    []StageConfig `yaml:"stages"`
 }
 
 // StageConfig represents a single stage in the flow.

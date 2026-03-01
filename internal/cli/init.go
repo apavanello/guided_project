@@ -162,6 +162,9 @@ func runInit(cmd *cobra.Command, args []string) error {
 		flowConfig = defaultFlowConfig()
 	}
 
+	// Display flow version
+	ui.Info(fmt.Sprintf("Flow: %s v%s (%s)", flowConfig.Name, flowConfig.Version, flowConfig.UpdatedAt))
+
 	// --- Step 5: Create session if not resuming ---
 	if session == nil {
 		session = state.NewSession(input.Name, input.Language, input.Description, outputDir, len(flowConfig.Stages))

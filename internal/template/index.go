@@ -10,6 +10,9 @@ import (
 
 // RootIndex represents the top-level index.yaml in the templates repo.
 type RootIndex struct {
+	Version   string          `yaml:"version"`
+	UpdatedAt string          `yaml:"updated_at"`
+	Name      string          `yaml:"name"`
 	Languages []LanguageEntry `yaml:"languages"`
 }
 
